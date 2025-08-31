@@ -7,8 +7,8 @@ else
 KDIR := /lib/modules/$(shell uname -r)/build
 
 # fixed key locations (no trailing spaces)
-MOK_KEY      := 
-MOK_CERT_DER := 
+MOK_KEY      := /its/home/mm2350/bbr/MOK.key
+MOK_CERT_DER := /its/home/mm2350/bbr/MOK.der
 SIGN_TOOL := $(KDIR)/scripts/sign-file
 
 default:
