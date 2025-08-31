@@ -93,6 +93,7 @@
 #define STEPS_UPDATE_MAX_CWND_EFF 10
 #define MAX_CWND_EFF_INIT 100
 #define BW_NORM_FACTOR 100     //100 Mbps will be used to normalize throughput signal
+char *venv_dir = NULL;  // hardcoded path to the pyvenv as i am usign different setups and i can't shell script my way out of a wet paper bagf
 
 std::string vectorToCsv(const std::vector<std::vector<double>>& data, const std::vector<std::string>& columns) {
     std::stringstream ss;
@@ -140,7 +141,7 @@ u64 send_begun;
 int main(int argc, char **argv)
 {
     DBGPRINT(DBGSERVER,4,"Main\n");
-    if(argc!=6)
+    if(argc!=7)
 	{
         DBGERROR("argc:%d\n",argc);
         for(int i=0;i<argc;i++)
@@ -177,6 +178,7 @@ int main(int argc, char **argv)
     duration=atoi(argv[4]); 
     // mm_loss_rate=atof(argv[14]); // definetly not needed
     scheme=argv[5]; 
+    venv_dir=argv[6];
     // qsize=atoi(argv[15]); // definetly not needed
     duration_steps=0; // definetly NEEDED
 
@@ -324,7 +326,7 @@ void start_server(int flow_num, int client_port)
     } 
 
     DBGERROR("Starting RL in Evalution Mode(0) ...\n");
-    sprintf(cmd,"/home/`echo $USER`/venvpy36/bin/python %s/tcpactor.py --base_path=%s --mode=0 --mem_r=%d --mem_w=%d --id=%d --flows=%d --bw=48&",path,path,(int)key,(int)key_rl,actor_id,flows_num);
+    sprintf(cmd,"%s/bin/python %s/tcpactor.py --base_path=%s --mode=0 --mem_r=%d --mem_w=%d --id=%d --flows=%d --bw=48&",venv_dir,path,path,(int)key,(int)key_rl,actor_id,flows_num);
     
     system(cmd);
     //Wait to get OK signal (alpha=OK_SIGNAL)
@@ -545,20 +547,20 @@ void* CntThread(void* information)
             return ((void* )0);
         }
 #endif
-#ifdef EVALUATION
-        int deepcc_pacing_type=PACE_TYPE;
-        if (setsockopt(sock_for_cnt[i], IPPROTO_TCP, TCP_DEEPCC_PACING_TYPE, &deepcc_pacing_type, sizeof(deepcc_pacing_type)) < 0)
-        {
-            DBGERROR("CHECK KERNEL VERSION (006+) ;CANNOT SET PACING TYPE %s\n",strerror(errno));
-            return ((void* )0);
-        }
-        int deepcc_pacing_coef=PACE_COEF;
-        if (setsockopt(sock_for_cnt[i], IPPROTO_TCP, TCP_DEEPCC_PACING_COEF, &deepcc_pacing_coef, sizeof(deepcc_pacing_coef)) < 0)
-        {
-            DBGERROR("CHECK KERNEL VERSION (006+) ;CANNOT SET PACING COEF %s\n",strerror(errno));
-            return ((void* )0);
-        }
-#endif
+// #ifdef EVALUATION
+//         int deepcc_pacing_type=PACE_TYPE;
+//         if (setsockopt(sock_for_cnt[i], IPPROTO_TCP, TCP_DEEPCC_PACING_TYPE, &deepcc_pacing_type, sizeof(deepcc_pacing_type)) < 0)
+//         {
+//             DBGERROR("CHECK KERNEL VERSION (006+) ;CANNOT SET PACING TYPE %s\n",strerror(errno));
+//             return ((void* )0);
+//         }
+//         int deepcc_pacing_coef=PACE_COEF;
+//         if (setsockopt(sock_for_cnt[i], IPPROTO_TCP, TCP_DEEPCC_PACING_COEF, &deepcc_pacing_coef, sizeof(deepcc_pacing_coef)) < 0)
+//         {
+//             DBGERROR("CHECK KERNEL VERSION (006+) ;CANNOT SET PACING COEF %s\n",strerror(errno));
+//             return ((void* )0);
+//         }
+// #endif
 
     }
     char message[1000];
